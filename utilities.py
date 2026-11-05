@@ -14,10 +14,10 @@ def quit_game():
 def draw_background():  #RETURN SURFACE WITH THE BACKGROUND IMAGE
     background = pygame.Surface((WS*TS,WS*TS))
     tilemap = pygame.image.load("tilemapmap.png")
-    
+        
     purplegrass = (MAPTS,6*MAPTS, MAPTS, MAPTS)
 
-    for y in range(MAPWS):
+    for y in range(MAPWS - 3):
         for x in range(MAPWS):
             background.blit(tilemap,(x*MAPTS,y*MAPTS), purplegrass)
         

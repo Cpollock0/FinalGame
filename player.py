@@ -59,11 +59,11 @@ class Player(pygame.sprite.Sprite):
             self.rect.x = 560
             self.vx = 0
             
-        if self.rect.y > 560:
-            self.rect.y = 560
+        if self.rect.y > 528:
+            self.rect.y = 528
             self.vy = 0
             
-        if self.rect.y < 20:
+        if self.rect.y < 0:
             self.rect.y = 0
             self.vy = 0 
             
