@@ -1,8 +1,8 @@
 import pygame
 import math
 from utilities import*
-from assets import Player
-from assets import Bullet
+from player import Player
+from bullet import Bullet
 
 TS = 64
 WS = 10
@@ -46,10 +46,9 @@ while running:
 
 
 
-GUN_SPEED = 8 
+BULLET_SPEED = 8 
 player = Player((320,320))
 bullets = pygame.sprite.Group()
-
 
 running = True
 while running:
@@ -58,12 +57,12 @@ while running:
             quit_game()
         if event.type == pygame.MOUSEBUTTONDOWN:
             angle = math.radians(player.get_angle(pygame.mouse.get_pos()))
-            vx = math.cos(angle)*GUN_SPEED
-            vy = -math.sin(angle)*GUN_SPEED
+            vx = math.cos(angle)*BULLET_SPEED
+            vy = -math.sin(angle)*BULLET_SPEED
             tip_distance = 32
             start_x = player.rect.centerx + tip_distance * math.cos(angle)
             start_y = player.rect.centery - tip_distance * math.sin(angle)
-            bullets.add(Bullet((start_x,start_y),vx,vy)) # group update
+            bullets.add(Bullet((start_x,start_y),vx,vy)) # group update            
         player.handle_event(event)
         
          

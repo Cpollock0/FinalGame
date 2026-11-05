@@ -1,6 +1,8 @@
 import math
 import pygame
 
+PLAYER_SPEED = 1
+
 
 class Player(pygame.sprite.Sprite):
     def __init__(self,position):
@@ -12,6 +14,8 @@ class Player(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(center=position)
         self.x = self.rect.centerx
         self.y = self.rect.centery #ideal player position
+        self.vx = 0
+        self.vy = 0
         
         
     def handle_event(self,event):
@@ -19,6 +23,50 @@ class Player(pygame.sprite.Sprite):
             degrees = self.get_angle(event.pos)
             rad_angle = math.radians(degrees)
             self.image = pygame.transform.rotate(self.orig_image, degrees)#rortate fish to point to the cursor
+        
+        if event.type == pygame.KEYUP:
+            if event.key==pygame.K_d:
+                self.vx = 0
+            if event.key==pygame.K_a:
+                self.vx = 0
+            if event.key==pygame.K_s:
+                self.vy = 0
+            if event.key==pygame.K_w:
+                self.vy = 0
+            
+        if event.type == pygame.KEYDOWN:
+            if event.key==pygame.K_d:
+                self.vx = PLAYER_SPEED
+            if event.key==pygame.K_a:
+                self.vx = -PLAYER_SPEED
+            if event.key==pygame.K_s:
+                self.vy = PLAYER_SPEED
+            if event.key==pygame.K_w:
+                self.vy = -PLAYER_SPEED
+            
+        
+        
+        
+    
+    def update(self):
+        self.rect.x += self.vx
+        self.rect.y += self.vy
+        if self.rect.x < 0:
+            self.rect.x = 0
+            self.vx = 0 
+            
+        if self.rect.x > 560:
+            self.rect.x = 560
+            self.vx = 0
+            
+        if self.rect.y > 560:
+            self.rect.y = 560
+            self.vy = 0
+            
+        if self.rect.y < 20:
+            self.rect.y = 0
+            self.vy = 0 
+            
 
             
     def get_angle(self,mouse_position):
@@ -37,32 +85,3 @@ class Player(pygame.sprite.Sprite):
     
     def draw(self,surface):
         surface.blit(self.image,self.rect)
-        
-
-
-class Bullet(pygame.sprite.Sprite):
-    def __init__(self,position,vx,vy):
-        super().__init__()
-        
-        self.orig_image = pygame.image.load("bullet.png")
-        self.orig_image.set_colorkey((0,255,0)) # skip over all pixels this color, gives transparency
-        self.image = self.orig_image
-        self.rect = self.image.get_rect(center=position)
-        self.vx = vx
-        self.vy = vy
-        self.x = self.rect.centerx
-        self.y = self.rect.centery #ideal player position
-    
-    
-    
-    def draw(self,screen):
-        surface.blit(self.image,self.rect)
-        
-    
-    def update(self):
-        #move the player
-        self.vy += .1 #gravity
-        self.x += self.vx
-        self.y += self.vy # update the ideal poston of the player 
-        self.rect.center = (int(self.x), int(self.y)) # move the actual player
-        
