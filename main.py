@@ -3,6 +3,7 @@ import math
 from utilities import*
 from player import Player
 from bullet import Bullet
+from zombie import Zombie
 
 TS = 64
 WS = 10
@@ -43,11 +44,23 @@ while running:
     screen.blit(subtext,(subtext_rect))
     screen.blit(quittext,(quittext_rect))
     pygame.display.flip()
-
-
+    
+#MAIN LOGIC
 
 BULLET_SPEED = 8 
 player = Player((320,320))
+
+zombies = pygame.sprite.Group()
+for i in range(10):
+    while True:
+        zombiex = random.randint(0, (WS-1)*TS)
+        zombiey = random.randint(0, (WS-1)*TS)
+        if (zombiex < 200 or zombiex > 400) and (zombiey < 200 or zombiey > 400):
+            break
+        else:
+            continue
+    zombies.add(Zombie((zombiex,zombiey)))            
+
 bullets = pygame.sprite.Group()
 
 running = True
@@ -62,16 +75,23 @@ while running:
             tip_distance = 32
             start_x = player.rect.centerx + tip_distance * math.cos(angle)
             start_y = player.rect.centery - tip_distance * math.sin(angle)
-            bullets.add(Bullet((start_x,start_y),vx,vy)) # group update            
+            bullets.add(Bullet((start_x,start_y),vx,vy)) # group update
         player.handle_event(event)
-        
-         
+        if pygame.sprite.spritecollide(player,zombies,False):
+            player.health = player.health -1
+        if player.health == 0:
+            running = False
+            
     mapp = draw_background()
     player.update()
     bullets.update()
+    zombies.update(player)
+    pygame.sprite.groupcollide(bullets,zombies,True,True)
     screen.blit(mapp,(0,0))
     bullets.draw(screen)
     player.draw(screen)
+    zombies.draw(screen)
+    player.draw_health(screen)
         
     pygame.display.flip()
     clock.tick(60)

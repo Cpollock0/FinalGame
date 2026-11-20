@@ -1,7 +1,7 @@
 import math
 import pygame
 
-PLAYER_SPEED = 1
+PLAYER_SPEED = 2
 
 
 class Player(pygame.sprite.Sprite):
@@ -16,6 +16,8 @@ class Player(pygame.sprite.Sprite):
         self.y = self.rect.centery #ideal player position
         self.vx = 0
         self.vy = 0
+        self.health = 100
+        self.max_health = 100
         
         
     def handle_event(self,event):
@@ -85,3 +87,14 @@ class Player(pygame.sprite.Sprite):
     
     def draw(self,surface):
         surface.blit(self.image,self.rect)
+    
+    def draw_health(self,screen):
+        bar_width = 240
+        bar_height = 30
+        x = 20
+        y = 600
+        health_percentage = self.health / self.max_health
+        pygame.draw.rect(screen, (255,0,0), (x,y,bar_width,bar_height))
+        pygame.draw.rect(screen,(0,255,0),(x,y,bar_width * health_percentage, bar_height))
+        pygame.draw.rect(screen,(0,0,0),(x,y,bar_width,bar_height), 2)
+        

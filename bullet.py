@@ -27,3 +27,6 @@ class Bullet(pygame.sprite.Sprite):
         self.y += self.vy # update the ideal poston of the player 
         self.rect.center = (int(self.x), int(self.y)) # move the actual player
         
+        if self.rect.right < 0 or self.rect.left > 640 or self.rect.bottom < 0 or self.rect.top > 592:
+            self.kill()
+        
