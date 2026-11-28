@@ -18,6 +18,7 @@ class Player(pygame.sprite.Sprite):
         self.vy = 0
         self.health = 100
         self.max_health = 100
+        self.ammo = 30
         
         
     def handle_event(self,event):
@@ -97,4 +98,12 @@ class Player(pygame.sprite.Sprite):
         pygame.draw.rect(screen, (255,0,0), (x,y,bar_width,bar_height))
         pygame.draw.rect(screen,(0,255,0),(x,y,bar_width * health_percentage, bar_height))
         pygame.draw.rect(screen,(0,0,0),(x,y,bar_width,bar_height), 2)
+    
+    def draw_ammo(self,screen):
+        ammo_font = pygame.font.Font("Germania.ttf" , 25)
+        ammo_text = ammo_font.render("AMMO: " + str(self.ammo), True , (255,0,0))
+        ammo_text_rect = ammo_text.get_rect()  ##turns text into a rectangle
+        ammo_text_rect.center = (400,615) #
+        screen.blit(ammo_text,(ammo_text_rect))
         
+    

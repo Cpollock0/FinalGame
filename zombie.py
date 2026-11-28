@@ -1,10 +1,9 @@
 import math
 import pygame
 
-ZOMBIE_SPEED = 0.5
 
 class Zombie(pygame.sprite.Sprite):
-    def __init__(self,position):
+    def __init__(self,position, speed):
         super().__init__()
         
         self.orig_image = pygame.image.load("zombie.png")
@@ -13,6 +12,7 @@ class Zombie(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(center=position)
         self.vx = 0
         self.vy = 0
+        self.speed = speed 
         self.x = self.rect.centerx
         self.y = self.rect.centery #ideal player position
         
@@ -34,8 +34,8 @@ class Zombie(pygame.sprite.Sprite):
         
         rad_angle = math.atan2(delta_y,delta_x)
         
-        self.vx = ZOMBIE_SPEED * math.cos(rad_angle)
-        self.vy = ZOMBIE_SPEED * math.sin(rad_angle)
+        self.vx = self.speed * math.cos(rad_angle)
+        self.vy = self.speed * math.sin(rad_angle)
         
         self.x += self.vx
         self.y += self.vy

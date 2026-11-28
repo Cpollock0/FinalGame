@@ -7,6 +7,8 @@ from zombie import Zombie
 
 TS = 64
 WS = 10
+damage_cooldown = 750
+last_damage = 0 
 pygame.init()
 clock = pygame.time.Clock()
 screen = pygame.display.set_mode((WS*TS ,TS*WS))
@@ -44,31 +46,41 @@ while running:
     screen.blit(subtext,(subtext_rect))
     screen.blit(quittext,(quittext_rect))
     pygame.display.flip()
-    
+ 
+       
+ 
 #MAIN LOGIC
-
 BULLET_SPEED = 8 
 player = Player((320,320))
 
 zombies = pygame.sprite.Group()
-for i in range(10):
-    while True:
-        zombiex = random.randint(0, (WS-1)*TS)
-        zombiey = random.randint(0, (WS-1)*TS)
-        if (zombiex < 200 or zombiex > 400) and (zombiey < 200 or zombiey > 400):
-            break
-        else:
-            continue
-    zombies.add(Zombie((zombiex,zombiey)))            
+round_count = 1
+zombie_count = 8
+zombie_speed = 0.4
+zombie_damage = 1 
 
+def spawn_zombies(num):
+    for i in range(num):
+        while True:
+            zombiex = random.randint(0, (WS-1)*TS)
+            zombiey = random.randint(0, (WS-1)*TS)
+            if (zombiex < 200 or zombiex > 400) and (zombiey < 200 or zombiey > 400):
+                break
+            else:
+                continue
+        zombies.add(Zombie((zombiex,zombiey),zombie_speed))            
+
+
+spawn_zombies(zombie_count)
 bullets = pygame.sprite.Group()
+
 
 running = True
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             quit_game()
-        if event.type == pygame.MOUSEBUTTONDOWN:
+        if event.type == pygame.MOUSEBUTTONDOWN and player.ammo > 0:
             angle = math.radians(player.get_angle(pygame.mouse.get_pos()))
             vx = math.cos(angle)*BULLET_SPEED
             vy = -math.sin(angle)*BULLET_SPEED
@@ -76,12 +88,29 @@ while running:
             start_x = player.rect.centerx + tip_distance * math.cos(angle)
             start_y = player.rect.centery - tip_distance * math.sin(angle)
             bullets.add(Bullet((start_x,start_y),vx,vy)) # group update
+            player.ammo -= 1
         player.handle_event(event)
+        
+        if len(zombies) == 0:
+            round_count += 1
+            zombie_count += 1
+            zombie_speed += 0.05
+            zombie_damage += 1
+            spawn_zombies(zombie_count)
+        
         if pygame.sprite.spritecollide(player,zombies,False):
-            player.health = player.health -1
-        if player.health == 0:
+            current_time = pygame.time.get_ticks()
+            if current_time - last_damage >= damage_cooldown:
+                player.health = player.health - zombie_damage
+                last_damage = current_time
+        if player.health < 1:
             running = False
-            
+        
+    
+    round_font = pygame.font.Font("Germania.ttf" , 25)
+    round_text = round_font.render("ROUND: " + str(round_count), True , (255,0,0))
+    round_text_rect = round_text.get_rect()  ##turns text into a rectangle
+        
     mapp = draw_background()
     player.update()
     bullets.update()
@@ -92,8 +121,53 @@ while running:
     player.draw(screen)
     zombies.draw(screen)
     player.draw_health(screen)
+    player.draw_ammo(screen)
+    round_text_rect.center = (550,615) 
+    screen.blit(round_text,(round_text_rect))
         
     pygame.display.flip()
     clock.tick(60)
+    
+    
+endfont = pygame.font.Font("Germania.ttf" , 70)
+endtext = endfont.render("GAME OVER!" , True , (0,0,0))
+endtext_rect = endtext.get_rect()  ##turns text into a rectangle
+endtext_rect.center = (320,100) #
+
+endsubfont = pygame.font.Font("Germania.ttf" , 40)
+endsubtext = endsubfont.render("YOU MADE IT: " + str(round_count) + " ROUNDS" , True , (0,0,0))
+endsubtext_rect = endsubtext.get_rect()  ##turns text into a rectangle
+endsubtext_rect.center = (320,180) #
+
+endquitfont = pygame.font.Font("Germania.ttf" , 40)
+endquittext = endquitfont.render("Press SPACE to exit" , True , (0,0,0))
+endquittext_rect = endquittext.get_rect()  ##turns text into a rectangle
+endquittext_rect.center = (320,260) #
+
+#GAME INTRO - just use multiple loops, once on ends you continue to the next
+running = True
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            quit_game() ## leave the whole window
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            quit_game()
+        
+        
+    screen.fill((52,145,79))
+                   #we put, top left corner of it goes at these cords
+    screen.blit(endtext,(endtext_rect))
+    screen.blit(endsubtext,(endsubtext_rect))
+    screen.blit(endquittext,(endquittext_rect))
+    pygame.display.flip()
+    
+    
+    
+    
+    
+    
+    
+    
+
 
 
