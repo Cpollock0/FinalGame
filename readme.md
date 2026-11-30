@@ -7,6 +7,6 @@ To play the game:
 - Use the cursor to aim your bullets.
 - Survive as many rounds as you can. 
 
-Points Claimed:\
+Points Claimed:
 - Mouse Master: The mouse is used to aim the bullets from the player
-- 
+- Keyboard King: The keys are used to move the player.
