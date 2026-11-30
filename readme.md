@@ -1,3 +1,4 @@
 # Shooter Game
 
-Colin pollock
+Colin pollock 
+This game is awesome. 
