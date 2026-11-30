@@ -4,6 +4,7 @@ from utilities import*
 from player import Player
 from bullet import Bullet
 from zombie import Zombie
+from ammo import Ammo
 
 TS = 64
 WS = 10
@@ -54,6 +55,7 @@ BULLET_SPEED = 8
 player = Player((320,320))
 
 zombies = pygame.sprite.Group()
+ammos = pygame.sprite.Group()
 round_count = 1
 zombie_count = 8
 zombie_speed = 0.4
@@ -64,11 +66,16 @@ def spawn_zombies(num):
         while True:
             zombiex = random.randint(0, (WS-1)*TS)
             zombiey = random.randint(0, (WS-1)*TS)
-            if (zombiex < 200 or zombiex > 400) and (zombiey < 200 or zombiey > 400):
+            if (zombiex < 100 or zombiex > 450) and (zombiey < 150 or zombiey > 450):
                 break
             else:
                 continue
-        zombies.add(Zombie((zombiex,zombiey),zombie_speed))            
+        zombies.add(Zombie((zombiex,zombiey),zombie_speed))
+        
+def spawn_ammo():
+    ammox = random.randint(0, (WS-1)*TS)
+    ammoy = random.randint(0, (WS-1)*TS)
+    ammos.add(Ammo((ammox,ammoy)))        
 
 
 spawn_zombies(zombie_count)
@@ -97,14 +104,21 @@ while running:
             zombie_speed += 0.05
             zombie_damage += 1
             spawn_zombies(zombie_count)
+            
+        if player.ammo < 10 and len(ammos) == 0:
+            spawn_ammo()
         
         if pygame.sprite.spritecollide(player,zombies,False):
             current_time = pygame.time.get_ticks()
             if current_time - last_damage >= damage_cooldown:
                 player.health = player.health - zombie_damage
                 last_damage = current_time
+                
         if player.health < 1:
             running = False
+            
+        if pygame.sprite.spritecollide(player,ammos,True):
+            player.ammo += 50
         
     
     round_font = pygame.font.Font("Germania.ttf" , 25)
@@ -120,6 +134,7 @@ while running:
     bullets.draw(screen)
     player.draw(screen)
     zombies.draw(screen)
+    ammos.draw(screen)
     player.draw_health(screen)
     player.draw_ammo(screen)
     round_text_rect.center = (550,615) 
@@ -135,7 +150,7 @@ endtext_rect = endtext.get_rect()  ##turns text into a rectangle
 endtext_rect.center = (320,100) #
 
 endsubfont = pygame.font.Font("Germania.ttf" , 40)
-endsubtext = endsubfont.render("YOU MADE IT: " + str(round_count) + " ROUNDS" , True , (0,0,0))
+endsubtext = endsubfont.render("YOU MADE IT " + str(round_count) + " ROUNDS" , True , (0,0,0))
 endsubtext_rect = endsubtext.get_rect()  ##turns text into a rectangle
 endsubtext_rect.center = (320,180) #
 
